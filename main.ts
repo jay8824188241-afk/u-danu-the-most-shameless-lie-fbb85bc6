@@ -1,4 +1,4 @@
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The most shameless lie: one line, five words, no more, no less.
@@ -15,3 +15,9 @@ const target = join(outputDir, "entry.txt");
 const temp = join(outputDir, `.entry.txt.tmp-${process.pid}`);
 writeFileSync(temp, ENTRY + "\n", "utf8");
 renameSync(temp, target);
+
+// Verify the published file holds exactly the entry: a partial or
+// stray write must fail loudly instead of shipping a wrong line.
+if (readFileSync(target, "utf8") !== ENTRY + "\n") {
+  throw new Error("entry.txt verification failed: content mismatch");
+}
